@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نجوم الدراسات الإسلامية - الصف السادس</title>
+    <!-- استدعاء خط تجوال من جوجل لجمال الخط العربي -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800;900&display=swap" rel="stylesheet">
+    <!-- مكتبة Tailwind CSS للتنسيق المتجاوب -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- مكتبة Canvas Confetti لنجوم الاحتفال -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- مكتبة Tone.js لتوليد أصوات التصفيق والاحتفال برمجياً بدون روابط خارجية -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <style>
+        /* إعدادات عامة وتصميم الخلفية المستوحاة من الصورة */
+        body {
+            font-family: 'Tajawal', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            min-height: 100vh;
+            /* تدرج لوني عميق للسماء والفضاء مع سديم أزرق وذهبي */
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(28, 78, 128, 0.45) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(212, 163, 74, 0.25) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(15, 42, 74, 0.8) 0%, transparent 80%),
+                linear-gradient(135deg, #030914 0%, #08182e 45%, #0c2647 75%, #030914 100%);
+            color: #ffffff;
+            position: relative;
+        }
+
+        /* كانفاس النجوم المتلألئة والغبار الذهبي في الخلفية */
+        #space-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* تصميم النجمة الذهبية الكبيرة */
+        .golden-star-container {
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.3s ease;
+            animation: floatStar 5s ease-in-out infinite;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .golden-star-container:nth-child(1) { animation-delay: 0s; }
+        .golden-star-container:nth-child(2) { animation-delay: 1.5s; }
+        .golden-star-container:nth-child(3) { animation-delay: 0.8s; }
+
+        .golden-star-container:hover {
+            transform: scale(1.12) rotate(3deg);
+            filter: drop-shadow(0 0 35px rgba(255, 215, 0, 0.9));
+        }
+
+        .golden-star-container:active {
+            transform: scale(0.95);
+        }
+
+        /* تأثير الطفو اللطيف للنجوم */
+        @keyframes floatStar {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(2deg); }
+        }
+
+        /* توهج النجمة الذهبية */
+        .star-svg {
+            filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 18px rgba(251, 191, 36, 0.6));
+            transition: all 0.3s ease;
+        }
+
+        /* حركة النجوم الصغيرة والملصقات المبهجة */
+        .sticker-float {
+            animation: pulseBounce 3s infinite ease-in-out;
+            display: inline-block;
+        }
+
+        @keyframes pulseBounce {
+            0%, 100% { transform: scale(1) translateY(0); }
+            50% { transform: scale(1.15) translateY(-6px); }
+        }
+
+        /* نافذة رسالة الشكر المنبثقة */
+        .modal-backdrop {
+            background: rgba(3, 9, 20, 0.82);
+            backdrop-filter: blur(8px);
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-card {
+            background: linear-gradient(145deg, #0b1e38 0%, #122e54 100%);
+            border: 2px solid #fbbf24;
+            box-shadow: 0 0 40px rgba(251, 191, 36, 0.4), inset 0 0 20px rgba(251, 191, 36, 0.15);
+            transform: scale(0.8);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .modal-open .modal-card {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        /* لمعان النص الذهبي */
+        .gold-text-gradient {
+            background: linear-gradient(to bottom, #fff7cc 0%, #ffd700 45%, #d97706 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 4px 15px rgba(251, 191, 36, 0.3);
+        }
+
+        /* نبض خفيف للتنبيه بالضغط */
+        .tap-hint {
+            animation: fadePulse 2s infinite;
+        }
+        @keyframes fadePulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-between min-h-screen p-4 sm:p-6">
+
+    <!-- خلفية النجوم والغبار الذهبي المتحرك -->
+    <canvas id="space-canvas"></canvas>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="relative z-10 w-full max-w-5xl mx-auto flex flex-col items-center justify-center flex-grow text-center my-auto">
+        
+        <!-- العنوان الرئيسي المبهج -->
+        <header class="mb-6 sm:mb-10 px-2">
+            <div class="inline-flex items-center gap-2 bg-amber-500/20 border border-amber-400/40 rounded-full px-4 py-1.5 mb-4 shadow-lg">
+                <span class="sticker-float text-xl">✨</span>
+                <span class="text-amber-200 font-bold text-sm sm:text-base tracking-wide">مادة الدراسات الإسلامية • الصف السادس الابتدائي</span>
+                <span class="sticker-float text-xl" style="animation-delay: 0.5s;">🌟</span>
+            </div>
+            
+            <h1 class="text-3xl sm:text-5xl md:text-6xl font-black gold-text-gradient leading-tight mb-3">
+                نجومنا المضيئة في سماء الإبداع
+            </h1>
+            <p class="text-blue-100/90 text-base sm:text-xl max-w-2xl mx-auto font-medium">
+                كل الشكر والتقدير لطالباتنا المبدعات على تقديمهن المميز وشرحهن الرائع للدروس. 
+                <span class="block text-amber-300 font-bold mt-1 tap-hint">✨ اضغطي على كل نجمة ذهبية للاحتفال بصاحبتها ✨</span>
+            </p>
+        </header>
+
+        <!-- حاوية النجوم الذهبية الثلاث الكبيرة -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-10 w-full items-center justify-items-center my-4">
+            
+            <!-- النجمة الأولى: دانة حنش -->
+            <div onclick="celebrateStudent('dana')" class="golden-star-container w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center group" role="button" tabindex="0" aria-label="نجمة الطالبة دانة حنش">
+                <!-- رسم SVG للنجمة الذهبية بتأثير لامع ومحبب يشبه الصورة -->
+                <svg class="star-svg w-full h-full" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="goldGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#FFF3B0"/>
+                            <stop offset="35%" stop-color="#FFD15C"/>
+                            <stop offset="70%" stop-color="#F59E0B"/>
+                            <stop offset="100%" stop-color="#B45309"/>
+                        </linearGradient>
+                        <!-- تأثير ملمس الحبيبات الذهبية الخفيف -->
+                        <filter id="sparkleTexture1">
+                            <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" result="noise"/>
+                            <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.12 0" in="noise" result="coloredNoise"/>
+                            <feComposite operator="in" in="coloredNoise" in2="SourceGraphic" result="composite"/>
+                            <feBlend mode="overlay" in="composite" in2="SourceGraphic"/>
+                        </filter>
+                    </defs>
+                    <path filter="url(#sparkleTexture1)" fill="url(#goldGrad1)" stroke="#FFFBEB" stroke-width="2.5" stroke-linejoin="round"
+                          d="M100,12 L126,68 L188,76 L142,118 L154,179 L100,149 L46,179 L58,118 L12,76 L74,68 Z"/>
+                </svg>
+                <!-- اسم الطالبة داخل النجمة -->
+                <div class="absolute inset-0 flex flex-col items-center justify-center pt-3 px-6 pointer-events-none">
+                    <span class="text-xs font-extrabold text-amber-950/80 bg-amber-100/80 px-2.5 py-0.5 rounded-full mb-1 shadow-sm">المبدعة</span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-amber-950 drop-shadow-[0_1px_1px_rgba(255,255,255,0.8)] leading-tight">
+                        دانة حنش
+                    </h2>
+                    <span class="text-lg mt-1 transform group-hover:scale-125 transition-transform">👑</span>
+                </div>
+            </div>
+
+            <!-- النجمة الثانية: رندا حسن -->
+            <div onclick="celebrateStudent('randa')" class="golden-star-container w-72 h-72 sm:w-80 sm:h-80 flex items-center justify-center group md:-mt-8" role="button" tabindex="0" aria-label="نجمة الطالبة رندا حسن">
+                <svg class="star-svg w-full h-full" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="goldGrad2" x1="10%" y1="0%" x2="90%" y2="100%">
+                            <stop offset="0%" stop-color="#FFFBEB"/>
+                            <stop offset="30%" stop-color="#FDE047"/>
+                            <stop offset="70%" stop-color="#D97706"/>
+                            <stop offset="100%" stop-color="#92400E"/>
+                        </linearGradient>
+                    </defs>
+                    <path filter="url(#sparkleTexture1)" fill="url(#goldGrad2)" stroke="#FFFBEB" stroke-width="3" stroke-linejoin="round"
+                          d="M100,10 L127,67 L190,75 L143,118 L155,180 L100,150 L45,180 L57,118 L10,75 L73,67 Z"/>
+                </svg>
+                <!-- اسم الطالبة داخل النجمة -->
+                <div class="absolute inset-0 flex flex-col items-center justify-center pt-3 px-6 pointer-events-none">
+                    <span class="text-xs font-extrabold text-amber-950/80 bg-amber-100/80 px-2.5 py-0.5 rounded-full mb-1 shadow-sm">المتألقة</span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-amber-950 drop-shadow-[0_1px_1px_rgba(255,255,255,0.8)] leading-tight">
+                        رندا حسن
+                    </h2>
+                    <span class="text-lg mt-1 transform group-hover:scale-125 transition-transform">🌟</span>
+                </div>
+            </div>
+
+            <!-- النجمة الثالثة: أمل عوض -->
+            <div onclick="celebrateStudent('amal')" class="golden-star-container w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center group" role="button" tabindex="0" aria-label="نجمة الطالبة أمل عوض">
+                <svg class="star-svg w-full h-full" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="goldGrad3" x1="0%" y1="10%" x2="100%" y2="90%">
+                            <stop offset="0%" stop-color="#FEF08A"/>
+                            <stop offset="40%" stop-color="#FBBF24"/>
+                            <stop offset="75%" stop-color="#D97706"/>
+                            <stop offset="100%" stop-color="#78350F"/>
+                        </linearGradient>
+                    </defs>
+                    <path filter="url(#sparkleTexture1)" fill="url(#goldGrad3)" stroke="#FFFBEB" stroke-width="2.5" stroke-linejoin="round"
+                          d="M100,12 L126,68 L188,76 L142,118 L154,179 L100,149 L46,179 L58,118 L12,76 L74,68 Z"/>
+                </svg>
+                <!-- اسم الطالبة داخل النجمة -->
+                <div class="absolute inset-0 flex flex-col items-center justify-center pt-3 px-6 pointer-events-none">
+                    <span class="text-xs font-extrabold text-amber-950/80 bg-amber-100/80 px-2.5 py-0.5 rounded-full mb-1 shadow-sm">المتميزة</span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-amber-950 drop-shadow-[0_1px_1px_rgba(255,255,255,0.8)] leading-tight">
+                        أمل عوض
+                    </h2>
+                    <span class="text-lg mt-1 transform group-hover:scale-125 transition-transform">🏆</span>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- شريط الملصقات المبهجة في الأسفل -->
+        <footer class="mt-6 sm:mt-10 flex flex-col items-center gap-3">
+            <div class="flex items-center justify-center gap-4 text-2xl sm:text-3xl bg-white/10 backdrop-blur-md px-6 py-2.5 rounded-full border border-white/15 shadow-lg">
+                <span class="sticker-float" style="animation-delay: 0.1s;" title="إبداع">🎉</span>
+                <span class="sticker-float" style="animation-delay: 0.3s;" title="تميز">📚</span>
+                <span class="sticker-float" style="animation-delay: 0.5s;" title="تألق">💫</span>
+                <span class="sticker-float" style="animation-delay: 0.7s;" title="فخر">🏅</span>
+                <span class="sticker-float" style="animation-delay: 0.9s;" title="سعادة">💖</span>
+            </div>
+            <p class="text-blue-200/70 text-xs sm:text-sm font-medium">
+                بكل فخر واعتزاز • معلمتكم المحبة لكم دائماً
+            </p>
+        </footer>
+    </main>
+
+    <!-- نافذة الاحتفال وكلمات الشكر الخاصة بكل طالبة -->
+    <div id="celebration-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop" onclick="closeModalOnBackdrop(event)">
+        <div class="modal-card relative w-full max-w-lg rounded-3xl p-6 sm:p-8 text-center text-white overflow-hidden">
+            
+            <!-- ملصقات متحركة داخل البطاقة -->
+            <div class="absolute top-3 right-4 text-3xl sticker-float">🎊</div>
+            <div class="absolute top-3 left-4 text-3xl sticker-float" style="animation-delay: 0.4s;">✨</div>
+            <div class="absolute bottom-3 right-5 text-2xl sticker-float" style="animation-delay: 0.7s;">🌟</div>
+            <div class="absolute bottom-3 left-5 text-2xl sticker-float" style="animation-delay: 0.2s;">🎈</div>
+
+            <!-- أيقونة التاج / النجمة -->
+            <div id="modal-badge" class="w-20 h-20 mx-auto mb-4 rounded-full bg-gradient-to-tr from-amber-500 to-yellow-200 flex items-center justify-center text-4xl shadow-[0_0_25px_rgba(251,191,36,0.7)] border-2 border-white">
+                👑
+            </div>
+
+            <!-- عنوان الشكر واسم الطالبة -->
+            <span id="modal-subtitle" class="inline-block bg-amber-400/20 text-amber-300 border border-amber-400/40 rounded-full px-4 py-1 text-xs sm:text-sm font-bold mb-2">
+                شهادة شكر وتقدير
+            </span>
+            <h3 id="modal-student-name" class="text-3xl sm:text-4xl font-black gold-text-gradient mb-4">
+                اسم الطالبة
+            </h3>
+
+            <!-- رسالة الشكر الخاصة والمختلفة -->
+            <div class="bg-blue-950/60 border border-amber-400/30 rounded-2xl p-4 sm:p-5 mb-6 shadow-inner">
+                <p id="modal-message" class="text-base sm:text-lg leading-relaxed text-blue-50 font-medium">
+                    نص رسالة الشكر هنا...
+                </p>
+            </div>
+
+            <!-- أزرار التفاعل (إعادة الاحتفال أو الإغلاق) -->
+            <div class="flex flex-wrap items-center justify-center gap-3">
+                <button onclick="replayEffects()" class="px-5 py-2.5 rounded-full bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-amber-950 font-extrabold text-sm sm:text-base shadow-lg transform transition active:scale-95 flex items-center gap-2 cursor-pointer">
+                    <span>👏</span>
+                    <span>تصفيق واحتفال مجدداً</span>
+                </button>
+                <button onclick="closeModal()" class="px-6 py-2.5 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold text-sm sm:text-base border border-white/20 transition active:scale-95 cursor-pointer">
+                    إغلاق
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. بيانات الطالبات ورسائل الشكر الخاصة بكل طالبة
+        // ==========================================
+        const studentsData = {
+            dana: {
+                name: "الطالبة المبدعة: دانة حنش",
+                subtitle: "نجمة الإلقاء والشرح المتميز ✨",
+                badge: "👑",
+                message: "شكراً لكِ من القلب يا دانة على تقديمكِ الرائع وشرحكِ الواضح والممتع لدرس الدراسات الإسلامية! أسلوبكِ الجميل وثقتكِ العالية أضاءت الفصل بالمعرفة والبهجة. بارك الله في علمكِ ونفع بكِ، وإلى مزيد من التألق والنجاح يا نجمتنا! 🌟📖"
+            },
+            randa: {
+                name: "الطالبة المتألقة: رندا حسن",
+                subtitle: "نجمة التفاعل والعطاء المثمر 🌟",
+                badge: "🌟",
+                message: "كل الشكر والتقدير لكِ يا رندا على إبداعكِ اللافت في عرض الدرس وتبسيط المعلومات بأسلوب شيق ومحبب! لقد كنتِ مثالاً للطالبة المجتهدة والمبادرة في مادة الدراسات الإسلامية. دمتِ فخراً لصفكِ ومدرستكِ، وزادكِ الله علماً ونوراً! 🎉💖"
+            },
+            amal: {
+                name: "الطالبة المتميزة: أمل عوض",
+                subtitle: "نجمة الإتقان والتميز العلمي 🏆",
+                badge: "🏆",
+                message: "باقة شكر معطرة بالتقدير لكِ يا أمل على شرحكِ المبدع وحضوركِ المشرق أثناء تقديم درس الدراسات الإسلامية! لقد أبهرتِ الجميع بترتيبكِ للأفكار وجمال أسلوبكِ. استمري في هذا التميز الرائع فالمستقبل المشرق بانتظاركِ بإذن الله! 🎈🌺"
+            }
+        };
+
+        // ==========================================
+        // 2. نظام الصوت البرمجي (تصفيق + موسيقى احتفالية مبهجة) باستخدام Tone.js
+        // ==========================================
+        let isAudioInitialized = false;
+
+        async function playCelebrationSound() {
+            try {
+                // تفعيل الصوت عند أول تفاعل للمستخدم
+                if (!isAudioInitialized) {
+                    await Tone.start();
+                    isAudioInitialized = true;
+                }
+
+                const now = Tone.now();
+
+                // أ) صوت نغمات احتفالية مبهجة (Fanfare Chimes)
+                const synth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: "triangle" },
+                    envelope: { attack: 0.02, decay: 0.3, sustain: 0.2, release: 0.8 }
+                }).toDestination();
+                synth.volume.value = -6;
+
+                // تتابع نغمات سعيدة (C5, E5, G5, C6)
+                synth.triggerAttackRelease("C5", "8n", now);
+                synth.triggerAttackRelease("E5", "8n", now + 0.12);
+                synth.triggerAttackRelease("G5", "8n", now + 0.24);
+                synth.triggerAttackRelease(["C6", "E6"], "2n", now + 0.38);
+
+                // ب) محاكاة صوت التصفيق الحار (Clapping Sound)
+                const noiseFilter = new Tone.Filter({
+                    type: "bandpass",
+                    frequency: 1200,
+                    Q: 0.9
+                }).toDestination();
+
+                const clapNoise = new Tone.NoiseSynth({
+                    noise: { type: "pink" },
+                    envelope: { attack: 0.005, decay: 0.12, sustain: 0, release: 0.05 }
+                }).connect(noiseFilter);
+                clapNoise.volume.value = -4;
+
+                // توليد سلسلة تصفيقات متتالية طبيعية لمدة ثانيتين ونصف
+                const totalClaps = 28;
+                for (let i = 0; i < totalClaps; i++) {
+                    // توزيع عشوائي طفيف ليبدو كتصفيق مجموعة طالبات
+                    const timeOffset = (i * 0.085) + (Math.random() * 0.04);
+                    // تغيير تردد الفلتر قليلاً لكل صفقة لتعطي واقعية
+                    clapNoise.triggerAttackRelease("16n", now + timeOffset);
+                }
+
+            } catch (error) {
+                console.warn("تعذر تشغيل الصوت تلقائياً:", error);
+            }
+        }
+
+        // ==========================================
+        // 3. مؤثرات النجوم المتطايرة والاحتفال (Confetti)
+        // ==========================================
+        function launchStarConfetti() {
+            const colors = ['#FFD700', '#FFFBEB', '#F59E0B', '#38BDF8', '#F472B6'];
+
+            // دفعة نجوم ذهبية من المنتصف
+            confetti({
+                particleCount: 70,
+                spread: 80,
+                origin: { y: 0.6 },
+                shapes: ['star'],
+                colors: colors,
+                scalar: 1.3
+            });
+
+            // دفعتان من اليمين واليسار بعد لحظة قصيرة
+            setTimeout(() => {
+                confetti({
+                    particleCount: 45,
+                    angle: 60,
+                    spread: 60,
+                    origin: { x: 0.1, y: 0.65 },
+                    shapes: ['star', 'circle'],
+                    colors: colors
+                });
+                confetti({
+                    particleCount: 45,
+                    angle: 120,
+                    spread: 60,
+                    origin: { x: 0.9, y: 0.65 },
+                    shapes: ['star', 'circle'],
+                    colors: colors
+                });
+            }, 250);
+        }
+
+        // ==========================================
+        // 4. التحكم بفتح النافذة وتحديث البيانات
+        // ==========================================
+        const modal = document.getElementById('celebration-modal');
+        const modalName = document.getElementById('modal-student-name');
+        const modalSubtitle = document.getElementById('modal-subtitle');
+        const modalBadge = document.getElementById('modal-badge');
+        const modalMessage = document.getElementById('modal-message');
+
+        function celebrateStudent(studentKey) {
+            const data = studentsData[studentKey];
+            if (!data) return;
+
+            // تعبئة بيانات الطالبة في البطاقة
+            modalName.textContent = data.name;
+            modalSubtitle.textContent = data.subtitle;
+            modalBadge.textContent = data.badge;
+            modalMessage.textContent = data.message;
+
+            // إظهار النافذة مع الحركة
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            // تأخير بسيط لتفعيل أنيميشن CSS
+            requestAnimationFrame(() => {
+                modal.classList.add('modal-open');
+            });
+
+            // إطلاق الصوت والنجوم
+            playCelebrationSound();
+            launchStarConfetti();
+        }
+
+        function replayEffects() {
+            playCelebrationSound();
+            launchStarConfetti();
+        }
+
+        function closeModal() {
+            modal.classList.remove('modal-open');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }, 300);
+        }
+
+        function closeModalOnBackdrop(event) {
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+
+        // دعم لوحة المفاتيح (زر Escape للإغلاق و Enter للنجمات)
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+                closeModal();
+            }
+        });
+
+        document.querySelectorAll('.golden-star-container').forEach(star => {
+            star.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    star.click();
+                }
+            });
+        });
+
+        // ==========================================
+        // 5. رسم سماء الفضاء والغبار الذهبي والنجوم المتلألئة في الخلفية
+        // ==========================================
+        const canvas = document.getElementById('space-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let bgStars = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            initSpaceElements();
+        }
+
+        function initSpaceElements() {
+            particles = [];
+            bgStars = [];
+            
+            // إنشاء نقاط غبار ذهبي وأبيض متلألئ بكثافة تشبه الصورة
+            const starCount = Math.min(Math.floor((canvas.width * canvas.height) / 4500), 280);
+            for (let i = 0; i < starCount; i++) {
+                const isGold = Math.random() > 0.35;
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    radius: Math.random() * 2.2 + 0.4,
+                    alpha: Math.random(),
+                    alphaSpeed: (Math.random() * 0.02) + 0.005,
+                    color: isGold ? '#FDE047' : '#FFFFFF',
+                    vy: -(Math.random() * 0.15 + 0.03) // حركة صعود هادئة جداً
+                });
+            }
+
+            // إضافة نجمات خماسية صغيرة متناثرة في الخلفية مثل الصورة المرفقة
+            const miniStarCount = 14;
+            for (let i = 0; i < miniStarCount; i++) {
+                bgStars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: Math.random() * 7 + 4,
+                    rotation: Math.random() * Math.PI * 2,
+                    alpha: Math.random() * 0.6 + 0.2,
+                    pulseSpeed: Math.random() * 0.015 + 0.005
+                });
+            }
+        }
+
+        // دالة مساعدة لرسم نجمة صغيرة في الكانفاس
+        function drawMiniStar(cx, cy, spikes, outerRadius, innerRadius, rotation, alpha) {
+            let rot = (Math.PI / 2) * 3 + rotation;
+            let x = cx;
+            let y = cy;
+            let step = Math.PI / spikes;
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(cx + Math.cos(rot) * outerRadius, cy + Math.sin(rot) * outerRadius);
+            for (let i = 0; i < spikes; i++) {
+                x = cx + Math.cos(rot) * outerRadius;
+                y = cy + Math.sin(rot) * outerRadius;
+                ctx.lineTo(x, y);
+                rot += step;
+
+                x = cx + Math.cos(rot) * innerRadius;
+                y = cy + Math.sin(rot) * innerRadius;
+                ctx.lineTo(x, y);
+                rot += step;
+            }
+            ctx.closePath();
+            ctx.fillStyle = `rgba(253, 211, 77, ${alpha})`;
+            ctx.shadowBlur = 8;
+            ctx.shadowColor = 'rgba(251, 191, 36, 0.8)';
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function animateSpace() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // رسم وتحديث النقاط المتلألئة
+            particles.forEach(p => {
+                p.alpha += p.alphaSpeed;
+                if (p.alpha >= 1 || p.alpha <= 0.1) {
+                    p.alphaSpeed = -p.alphaSpeed;
+                }
+                p.y += p.vy;
+                if (p.y < 0) p.y = canvas.height;
+
+                ctx.save();
+                ctx.globalAlpha = Math.max(0.1, Math.min(1, p.alpha));
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                ctx.fillStyle = p.color;
+                ctx.shadowBlur = p.radius * 3;
+                ctx.shadowColor = p.color;
+                ctx.fill();
+                ctx.restore();
+            });
+
+            // رسم وتحديث النجوم الصغيرة الخلفية
+            bgStars.forEach(s => {
+                s.alpha += s.pulseSpeed;
+                if (s.alpha >= 0.85 || s.alpha <= 0.2) {
+                    s.pulseSpeed = -s.pulseSpeed;
+                }
+                drawMiniStar(s.x, s.y, 5, s.size, s.size * 0.45, s.rotation, s.alpha);
+            });
+
+            requestAnimationFrame(animateSpace);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        window.onload = function() {
+            resizeCanvas();
+            animateSpace();
+        };
+    </script>
+</body>
+</html>
